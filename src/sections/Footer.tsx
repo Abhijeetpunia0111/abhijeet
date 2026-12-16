@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties, FormEvent } from 'react';
-import { HugeiconsIcon } from '@hugeicons/react';
-import { Mail01Icon } from '@hugeicons-pro/core-duotone-rounded';
+import { MailIcon } from '../components/Icons';
 import { footer } from '../data/footer';
 import { groundProfile } from '../data/groundProfile';
 import CypressTree from './CypressTree';
@@ -589,7 +588,7 @@ export default function Footer() {
 
             <div className="ft-mail__actions">
               <button className="ft-mail__send" type="submit" disabled={status === 'sending'}>
-                <HugeiconsIcon icon={Mail01Icon} size={20} strokeWidth={1.5} aria-hidden="true" />
+                <MailIcon />
                 {status === 'sending' ? footer.mail.sending : footer.mail.send}
               </button>
               <p

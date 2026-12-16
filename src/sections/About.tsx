@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
-import { HugeiconsIcon } from '@hugeicons/react';
-import { File02Icon, Mail01Icon } from '@hugeicons-pro/core-duotone-rounded';
+import { FileIcon, MailIcon } from '../components/Icons';
 import { useScrollReveal } from '../hooks/useScrollReveal';
 import './About.css';
 
@@ -362,11 +361,11 @@ export default function About() {
           ref={cta.ref}
         >
           <a className="about__button" href={`mailto:${EMAIL}`}>
-            <HugeiconsIcon icon={Mail01Icon} size={20} strokeWidth={1.5} aria-hidden="true" />
+            <MailIcon />
             Get in touch
           </a>
           <a className="about__button about__button--secondary" href="/resume">
-            <HugeiconsIcon icon={File02Icon} size={20} strokeWidth={1.5} aria-hidden="true" />
+            <FileIcon />
             Resume
           </a>
         </div>
