@@ -1,149 +1,212 @@
-import type { ReactNode } from 'react';
-import { useScrollReveal } from '../hooks/useScrollReveal';
-import headingPostcard from '../assets/projects/heading-postcard.png';
-import stamp from '../assets/projects/stamp.png';
-import cardTexture from '../assets/projects/card-texture.png';
-import statDivider from '../assets/projects/stat-divider.svg';
-import unifiLogo from '../assets/projects/unifi-logo.png';
-import unifiTvDevice from '../assets/projects/unifi-tv-device.png';
-import unifiTabletDevice from '../assets/projects/unifi-tablet-device.png';
-import unifiPhoneDevice from '../assets/projects/unifi-phone-device.png';
-import finjoyLogo from '../assets/projects/finjoy-logo.png';
-import finjoyHero from '../assets/projects/finjoy-hero.png';
+import { useEffect, useRef, useState } from 'react';
+import type { CSSProperties } from 'react';
+import { projects } from '../data/projects';
+import type { Project } from '../data/projects';
 import './Projects.css';
 
-type ProjectCardProps = {
-  logo: ReactNode;
-  headline: ReactNode;
-  tags: ReactNode[];
-  media: ReactNode;
-  statHeadline: ReactNode;
-  statSub: string;
-};
+/** One theme per card (cycled). `bg` is also the full-screen backdrop colour. */
+const projectThemes = [
+  { bg: '#e6412a', circle: '#340500', square: '#ca3925', ink: '#1a0300', sub: '#5c1608' },
+  { bg: '#fcfbf8', circle: '#fdfbf9', square: '#dfddda', ink: '#070707', sub: '#6b6b6b' },
+  { bg: '#f6fe99', circle: '#f6fe99', square: '#d8e087', ink: '#070707', sub: '#5a5e2e' },
+  { bg: '#fbf8f2', circle: '#ffffff', square: '#e0e0e0', ink: '#070707', sub: '#6b6b6b' },
+];
 
-function ProjectCard({ logo, headline, tags, media, statHeadline, statSub }: ProjectCardProps) {
-  const { ref, visible } = useScrollReveal<HTMLElement>();
+type Theme = (typeof projectThemes)[number];
 
+/** Plays the video only while it is on screen, and only loads it lazily. */
+function LazyVideo({ src, poster }: { src: string; poster?: string }) {
+  const ref = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const video = ref.current;
+    if (!video) return;
+
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let visible = false;
+
+    const sync = () => {
+      if (visible && !reduced.matches) {
+        if (!video.getAttribute('src')) video.src = src;
+        video.play().catch(() => {});
+      } else {
+        video.pause();
+      }
+    };
+
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      sync();
+    }, { threshold: 0.01 });
+
+    observer.observe(video);
+    reduced.addEventListener('change', sync);
+
+    return () => {
+      observer.disconnect();
+      reduced.removeEventListener('change', sync);
+      video.pause();
+    };
+  }, [src]);
+
+  return <video ref={ref} poster={poster} preload="none" muted loop playsInline />;
+}
+
+function Media({ theme, project }: { theme: Theme; project: Project }) {
   return (
-    <article
-      className={`project-card reveal ${visible ? 'reveal--visible' : ''}`}
-      ref={ref}
-    >
-      <img className="project-card__stamp" src={stamp} alt="" aria-hidden="true" />
-      <div className="project-card__surface">
-        <img className="project-card__texture" src={cardTexture} alt="" aria-hidden="true" />
-
-        <div className="project-card__info">
-          {logo}
-          <p className="project-card__headline">{headline}</p>
-          <ul className="project-card__tags">
-            {tags.map((tag, index) => (
-              <li key={index}>{tag}</li>
-            ))}
-          </ul>
-        </div>
-
-        <div className="project-card__media">{media}</div>
-
-        <div className="project-card__stat">
-          <div className="project-card__stat-text">
-            <p>{statHeadline}</p>
-            <img className="project-card__stat-divider" src={statDivider} alt="" aria-hidden="true" />
-            <p className="project-card__stat-sub">{statSub}</p>
-          </div>
-          <div className="project-card__stat-accent" aria-hidden="true" />
-        </div>
+    <div className="fw-media">
+      <div className="fw-media__fill" style={{ backgroundColor: theme.square }}>
+        {project.image ? (
+          <img src={project.image} alt="" loading="lazy" decoding="async" />
+        ) : project.video ? (
+          <LazyVideo src={project.video} poster={project.poster} />
+        ) : null}
       </div>
-    </article>
+      <a className="fw-media__link" href={project.href} aria-hidden="true" tabIndex={-1} />
+    </div>
   );
 }
 
 export default function Projects() {
-  const header = useScrollReveal<HTMLDivElement>();
+  const sectionRef = useRef<HTMLElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState(-1); // index of the theme currently filling the backdrop
+  const [finished, setFinished] = useState(false); // last card has reached the top -> back to dark
+  const pendingRef = useRef(-1);
+  const timerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    const list = listRef.current;
+    if (!section || !list) return;
+
+    const cards = Array.from(list.children) as HTMLElement[];
+    const rest = cards.slice(1);
+    const last = cards.at(-1);
+    const desktop = window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 768px)');
+    let frame: number | null = null;
+
+    // Debounced so quick flicks of the scroll wheel don't flicker through colours.
+    const commit = (index: number) => {
+      if (index === pendingRef.current) return;
+      pendingRef.current = index;
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+      timerRef.current = window.setTimeout(() => {
+        timerRef.current = null;
+        setActive(index);
+      }, 90);
+    };
+
+    const measure = () => {
+      frame = null;
+      setFinished(!!last && last.getBoundingClientRect().top <= 0);
+
+      const vh = window.innerHeight;
+      const sectionRect = section.getBoundingClientRect();
+      if (sectionRect.top > 0) return commit(-1);
+
+      const cushion = sectionRect.bottom <= vh ? 0 : 48;
+      let index = 0;
+      let line = sectionRect.top;
+      for (const [i, card] of rest.entries()) {
+        const rect = card.getBoundingClientRect();
+        line = Math.max(line + cushion, Math.min(rect.top - vh / 2, rect.bottom - vh));
+        if (line > 0) break;
+        index = i + 1;
+      }
+      commit(index);
+    };
+
+    const schedule = () => {
+      if (desktop.matches && frame === null) frame = window.requestAnimationFrame(measure);
+    };
+
+    const onModeChange = () => {
+      if (desktop.matches) return schedule();
+      if (frame !== null) window.cancelAnimationFrame(frame);
+      frame = null;
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+      timerRef.current = null;
+      pendingRef.current = -1;
+      setActive(-1);
+      setFinished(false);
+    };
+
+    const resizeObserver = new ResizeObserver(schedule);
+    resizeObserver.observe(list);
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    desktop.addEventListener('change', onModeChange);
+    schedule();
+
+    return () => {
+      resizeObserver.disconnect();
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+      desktop.removeEventListener('change', onModeChange);
+      if (frame !== null) window.cancelAnimationFrame(frame);
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  const shown = projects.slice(0, 4);
 
   return (
-    <section className="projects" aria-label="Featured projects">
-      <div
-        className={`projects__header reveal ${header.visible ? 'reveal--visible' : ''}`}
-        ref={header.ref}
-      >
-        <div className="projects__title-row">
-          <span className="projects__eyebrow">Featured</span>
-          <span className="projects__title">
-            EXplore
-            <img className="projects__title-icon" src={headingPostcard} alt="" aria-hidden="true" />
-            projects
-          </span>
+    <section
+      ref={sectionRef}
+      className="fw"
+      id="works"
+      aria-label="Featured work"
+      // dark until a project colour fills the backdrop (every project colour takes dark text)
+      data-nav-theme={active >= 0 && !finished ? 'light' : 'dark'}
+    >
+      <div className="fw__backdrop" aria-hidden="true">
+        <div className="fw__sticky">
+          {projectThemes.map(({ bg }, i) => (
+            <div
+              key={i}
+              className="fw__layer"
+              style={{ backgroundColor: bg, opacity: active >= i ? 1 : 0 }}
+            />
+          ))}
+          <div className="fw__layer fw__layer--dark" style={{ opacity: finished ? 1 : 0 }} />
         </div>
-        <p className="projects__description">
-          Blending research, design, and strategy to shape impactful solutions with a touch of interaction
-        </p>
       </div>
 
-      <div className="projects__list">
-        <ProjectCard
-          logo={<img className="project-card__logo project-card__logo--unifi" src={unifiLogo} alt="Unifi TV" />}
-          headline="Redefining the Entertainment for Malaysian household with Unifi TV 2.0"
-          tags={[
-            <strong>Sr. Product Designer</strong>,
-            <>
-              <strong>0-1</strong> Product design
-            </>,
-            'OTT',
-            'Mobile, web & TV designs',
-          ]}
-          media={
-            <div className="project-card__devices">
-              <img
-                className="project-card__device project-card__device--tv"
-                src={unifiTvDevice}
-                alt="Unifi TV interface showing Guardians of the Galaxy"
-              />
-              <img
-                className="project-card__device project-card__device--tablet"
-                src={unifiTabletDevice}
-                alt="Unifi TV avatar selection on tablet"
-              />
-              <img
-                className="project-card__device project-card__device--phone"
-                src={unifiPhoneDevice}
-                alt="Unifi TV mobile app"
-              />
-            </div>
-          }
-          statHeadline={
-            <>
-              <strong>Reducing</strong> the time to live content from <strong>12sec to ~2sec</strong>
-            </>
-          }
-          statSub="A 10-Day Sprint to Correct a Mental Model for 3.4 Million Users"
-        />
+      <h2 className="fw__label" style={{ color: projectThemes[active]?.ink } as CSSProperties}>
+        Featured Work
+      </h2>
 
-        <ProjectCard
-          logo={<img className="project-card__logo project-card__logo--finjoy" src={finjoyLogo} alt="Finjoy" />}
-          headline={
-            <>
-              Unleash your financial potential with <strong>No investment</strong>
-            </>
-          }
-          tags={[
-            <strong>UI Designer</strong>,
-            <>
-              <strong>0-1</strong> Product design
-            </>,
-            'fintech',
-            'Mobile designs',
-          ]}
-          media={
-            <img className="project-card__hero" src={finjoyHero} alt="Finjoy mobile banking app on two phones" />
-          }
-          statHeadline={
-            <>
-              <strong>Reducing</strong> the time to live content from <strong>12sec to ~2sec</strong>
-            </>
-          }
-          statSub="A 10-Day Sprint to Correct a Mental Model for 3.4 Million Users"
-        />
+      <div ref={listRef} className="fw__list">
+        {shown.map((project, i) => {
+          const theme = projectThemes[i % projectThemes.length];
+          const transparent = active === i && !(finished && i === shown.length - 1);
+          return (
+            <article
+              key={project.slug}
+              className="fw-card"
+              style={{ backgroundColor: transparent ? 'transparent' : theme.bg }}
+            >
+              <Media theme={theme} project={project} />
+              <div className="fw-card__meta">
+                <h3 className="fw-card__title" style={{ color: theme.ink }}>
+                  <a href={project.href}>
+                    {project.title} <span style={{ color: theme.sub }}>{project.subtitle}</span>
+                  </a>
+                </h3>
+                {project.tags.length > 0 && (
+                  <div className="fw-card__tags">
+                    {project.tags.map((tag) => (
+                      <span key={tag} style={{ backgroundColor: theme.square, color: theme.ink }}>
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </article>
+          );
+        })}
       </div>
     </section>
   );

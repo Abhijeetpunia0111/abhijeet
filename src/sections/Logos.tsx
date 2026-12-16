@@ -28,7 +28,7 @@ const LOGO_ITEMS: ReactNode[] = [
   <li className="logos__item logos__item--sonyliv" key="sonyliv">
     <img src={sonyLivLogo} alt="Sony LIV" />
   </li>,
-  <li className="logos__item" key="drdo">
+  <li className="logos__item logos__item--drdo" key="drdo">
     <img src={drdoLogo} alt="Defence Research and Development Organisation" />
   </li>,
   <li className="logos__item" key="rogers">
@@ -48,14 +48,14 @@ export default function Logos() {
   const row = useScrollReveal<HTMLDivElement>();
 
   return (
-    <section className="logos" aria-label="Clients and partners">
+    <section className="logos" aria-label="Clients and partners" data-nav-theme="light">
       <div
         className={`logos__heading reveal ${heading.visible ? 'reveal--visible' : ''}`}
         ref={heading.ref}
       >
         <img className="logos__line logos__line--left" src={lineLeft} alt="" aria-hidden="true" />
         <p className="logos__heading-text">
-          Building for <strong>INDIA</strong>
+          Building in <strong>INDIA</strong>
           <img className="logos__dot" src={dot} alt="" aria-hidden="true" />
           impacting <strong>Billions</strong>
         </p>

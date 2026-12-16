@@ -1,0 +1,459 @@
+/* Footer — "meadow" hero scene (name, bio, hobbies, grass, tree, little actors) */
+.ft {
+  --ft-bg: #070707;
+  --ft-fg: #7d7976;
+  --ft-name: #f2efec;
+  --ft-strong: #f2efec;
+  --ft-serif: 'Manrope', var(--font-body);
+  --ft-sans: 'Manrope', var(--font-body);
+  --ft-meadow-w: max(100vw, 1280px);
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: 100%;
+  min-height: max(100svh, 640px);
+  background-color: var(--ft-bg);
+  color: var(--ft-fg);
+  font-family: var(--ft-sans);
+}
+
+/* same grid as the About section, dissolving into the background */
+.ft::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.085) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.085) 1px, transparent 1px);
+  background-size: 3.5rem 3.5rem;
+  -webkit-mask-image: radial-gradient(ellipse 78% 78% at 50% 40%, #000 0%, rgb(0 0 0 / 0.85) 50%, transparent 100%);
+  mask-image: radial-gradient(ellipse 78% 78% at 50% 40%, #000 0%, rgb(0 0 0 / 0.85) 50%, transparent 100%);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ft {
+    cursor: none;
+  }
+
+  .ft a,
+  .ft button {
+    cursor: none;
+  }
+
+  /* over the mail form the real cursor comes back (the pet hides there) */
+  .ft .ft-mail,
+  .ft .ft-mail button {
+    cursor: auto;
+  }
+
+  .ft .ft-mail input,
+  .ft .ft-mail textarea {
+    cursor: text;
+  }
+
+  .ft .ft-mail button {
+    cursor: pointer;
+  }
+}
+
+/* ---- copy ------------------------------------------------------------------------------- */
+.ft__copy {
+  position: relative;
+  z-index: 5;
+  width: min(940px, calc(100% - 2 * clamp(24px, 13.3vw, 134.4px)));
+  margin: 0 auto;
+  padding: calc(14svh + 46px) 0 150px;
+}
+
+.ft__name {
+  margin: 0 0 13px;
+  font-family: var(--ft-serif);
+  font-size: clamp(1.75rem, 2.9vw, 2.625rem);
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  font-weight: 400;
+  color: var(--ft-name);
+}
+
+.ft__bio {
+  max-width: 740px;
+  font-family: var(--ft-serif);
+  font-size: clamp(1.125rem, 1.5vw, 1.5rem);
+  line-height: 1.68;
+  letter-spacing: -0.03em;
+  font-weight: 400;
+}
+
+.ft__line {
+  margin: 0;
+}
+
+.ft__link {
+  color: inherit;
+  text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: background-size 220ms ease;
+}
+
+.ft__link:hover {
+  background-size: 100% 1px;
+}
+
+/* ---- write me a mail -------------------------------------------------------------------- */
+.ft-mail {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-bottom: 8px;
+}
+
+/* inline fields that read as part of the sentence */
+.ft-mail__field {
+  field-sizing: content; /* grows with what you type (falls back to min-width) */
+  min-width: 9ch;
+  max-width: 100%;
+  padding: 0 2px;
+  border: 0;
+  border-bottom: 1px dashed rgb(255 255 255 / 0.28);
+  border-radius: 0;
+  background: none;
+  color: var(--ft-strong);
+  font: inherit;
+  letter-spacing: inherit;
+  outline: none;
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.ft-mail__field--email {
+  min-width: 13ch;
+}
+
+.ft-mail__field:hover {
+  border-bottom-color: rgb(255 255 255 / 0.55);
+}
+
+.ft-mail__field:focus {
+  border-bottom: 1px solid var(--ft-strong);
+  background: rgb(255 255 255 / 0.06);
+}
+
+.ft-mail__field::placeholder,
+.ft-mail__message::placeholder {
+  color: #4a4643;
+}
+
+.ft-mail__message {
+  display: block;
+  width: 100%;
+  min-height: 120px;
+  padding: 14px 16px;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  border-radius: 0.5rem;
+  background: rgb(255 255 255 / 0.04);
+  color: var(--ft-strong);
+  font: inherit;
+  font-size: 1rem;
+  letter-spacing: -0.01em;
+  line-height: 1.55;
+  letter-spacing: inherit;
+  resize: vertical;
+  outline: none;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.ft-mail__message:focus {
+  border-color: rgb(255 255 255 / 0.3);
+  box-shadow: 0 0 0 4px rgb(255 255 255 / 0.06);
+}
+
+.ft-mail__trap {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ft-mail__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.ft-mail__send {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.875rem 1.25rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: #202020;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.2);
+  font-family: var(--ft-sans);
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 1.5;
+  transition: background-color 160ms ease, opacity 160ms ease;
+}
+
+.ft-mail__send svg {
+  flex-shrink: 0;
+  color: #ee5b27; /* duotone: solid stroke + 40% fill share this colour */
+}
+
+.ft-mail__send:hover:not(:disabled) {
+  background: #f2efec;
+}
+
+.ft-mail__send:disabled {
+  opacity: 0.6;
+}
+
+.ft-mail__send:focus-visible {
+  outline: 2px solid rgb(255 255 255 / 0.6);
+  outline-offset: 3px;
+}
+
+.ft-mail__status {
+  margin: 0;
+  min-height: 20px;
+  font-family: var(--ft-sans);
+  font-size: 0.875rem;
+  line-height: 20px;
+  letter-spacing: 0;
+}
+
+.ft-mail__status--error {
+  color: #ff7a45;
+}
+
+.ft__activities {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-top: 32px;
+}
+
+.ft__icons {
+  display: inline-flex;
+  gap: 8px;
+}
+
+.ft-hobby {
+  position: relative;
+  display: block;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  transition: transform 160ms ease;
+}
+
+.ft-hobby:hover {
+  transform: translateY(-2px);
+}
+
+.ft-hobby:active {
+  transform: translateY(0) scale(0.97);
+}
+
+.ft-hobby:focus-visible {
+  outline: 2px solid rgb(255 255 255 / 0.5);
+  outline-offset: 3px;
+}
+
+.ft-hobby img {
+  display: block;
+  width: 48px;
+  height: 48px;
+  border-radius: 5px;
+  transition: opacity 180ms ease;
+  user-select: none;
+}
+
+.ft-hobby__selected {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+.ft-hobby[aria-pressed='true'] .ft-hobby__selected {
+  opacity: 1;
+}
+
+.ft-hobby[aria-pressed='true'] .ft-hobby__rest {
+  opacity: 0;
+}
+
+/* ---- scene ------------------------------------------------------------------------------ */
+.ft__meadow {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  z-index: 1;
+  width: var(--ft-meadow-w);
+  aspect-ratio: 1672 / 941;
+  transform: translateX(-50%) scaleY(0.84);
+  transform-origin: 50% 100%;
+  pointer-events: none;
+}
+
+.ft__meadow img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  user-select: none;
+}
+
+.ft-tree {
+  position: absolute;
+  right: clamp(24px, 5.8vw, 120px);
+  z-index: 2;
+  width: calc(var(--ft-meadow-w) * 0.1875);
+  max-width: 460px;
+  aspect-ratio: 300 / 376;
+  pointer-events: none;
+}
+
+.ft-tree__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.ft__actors {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.ft-actor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  will-change: transform;
+}
+
+.ft-actor__sprite {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: contain;
+  transform: scaleX(var(--facing, 1));
+  user-select: none;
+}
+
+.ft-actor__shadow {
+  position: absolute;
+  left: 30%;
+  bottom: 1.5%;
+  width: 38%;
+  height: 3px;
+  border-radius: 50%;
+  background: radial-gradient(rgba(47, 61, 20, 0.28), rgba(47, 61, 20, 0) 72%);
+}
+
+/* ---- caption over the grass ------------------------------------------------------------- */
+.ft-weather {
+  position: absolute;
+  right: clamp(20px, 2.8vw, 56px);
+  bottom: 22px;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  text-align: right;
+  color: rgba(255, 255, 255, 0.92);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+
+.ft-weather__primary {
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 500;
+}
+
+.ft-weather__secondary {
+  font-size: 12px;
+  line-height: 16px;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+/* ---- cursor pet ------------------------------------------------------------------------- */
+.ft-pet {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 20;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms ease;
+}
+
+.ft-pet__img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 42px;
+  width: auto;
+  max-width: none;
+  filter: invert(1);
+  user-select: none;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .ft-pet {
+    display: none;
+  }
+}
+
+/* ---- small screens ---------------------------------------------------------------------- */
+@media (max-width: 700px) {
+  .ft__copy {
+    padding-top: calc(12svh + 40px);
+    padding-bottom: 60px;
+  }
+
+  .ft__activities {
+    margin-top: 24px;
+  }
+
+  .ft-tree {
+    width: 170px;
+    right: 16px;
+  }
+
+  .ft-weather {
+    left: 20px;
+    right: 20px;
+    align-items: flex-start;
+    text-align: left;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ft-hobby,
+  .ft-hobby img,
+  .ft__link {
+    transition: none;
+  }
+}

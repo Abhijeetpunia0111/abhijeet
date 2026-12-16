@@ -37,7 +37,7 @@ export default function Hero() {
   const stage = useScrollReveal<HTMLDivElement>();
 
   return (
-    <section className="hero" id="top" aria-label="Intro">
+    <section className="hero" id="top" aria-label="Intro" data-nav-theme="light">
       <div
         className={`hero__stage reveal ${stage.visible ? 'reveal--visible' : ''}`}
         ref={stage.ref}

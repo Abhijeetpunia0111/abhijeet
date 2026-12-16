@@ -1,0 +1,309 @@
+/* Intro statement — words light up one by one as you scroll */
+.about {
+  --about-bg: #070707;
+  --about-dull: #302d2b;
+  --about-strong: #f2efec;
+  --about-soft: #7d7976;
+
+  background: var(--about-bg);
+  padding: clamp(6rem, 24vh, 12rem) clamp(1.25rem, 4vw, 3.375rem);
+  position: relative;
+  overflow: hidden;
+}
+
+/* ---- background: grid that fades out in a circle, plus a glow under the cursor ---- */
+.about__fx {
+  --mx: -999px;
+  --my: -999px;
+  --cell: 3.5rem;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* the whole grid dissolves radially into the page background */
+.about__bg {
+  position: absolute;
+  inset: 0;
+  -webkit-mask-image: radial-gradient(ellipse 78% 78% at 50% 50%, #000 0%, rgb(0 0 0 / 0.85) 50%, transparent 100%);
+  mask-image: radial-gradient(ellipse 78% 78% at 50% 50%, #000 0%, rgb(0 0 0 / 0.85) 50%, transparent 100%);
+}
+
+.about__grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.085) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.085) 1px, transparent 1px);
+  background-size: var(--cell) var(--cell);
+}
+
+/* same grid, 4% brighter, only in a circle around the cursor */
+.about__grid--lit {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.04) 1px, transparent 1px);
+  -webkit-mask-image: radial-gradient(circle 14rem at var(--mx) var(--my), #000 0%, transparent 100%);
+  mask-image: radial-gradient(circle 14rem at var(--mx) var(--my), #000 0%, transparent 100%);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.about__glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle 16rem at var(--mx) var(--my), rgb(255 255 255 / 0.04), transparent 100%);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.about__fx.is-active .about__grid--lit,
+.about__fx.is-active .about__glow {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .about__grid--lit,
+  .about__glow {
+    display: none;
+  }
+}
+
+.about__inner {
+  position: relative;
+  z-index: 1;
+  max-width: 58rem;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(4rem, 9vh, 5.5rem);
+}
+
+.about__text {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 1.6em;
+  font-family: 'Manrope', var(--font-body);
+  font-size: clamp(1.5rem, 2.9vw, 2.625rem);
+  letter-spacing: -0.03em;
+  font-weight: 400;
+}
+
+.about__paragraph {
+  margin: 0;
+}
+
+.about__text {
+  line-height: 1.6;
+}
+
+.about__word {
+  --p: 0;
+  position: relative;
+  color: color-mix(in srgb, var(--final) calc(var(--p) * 100%), var(--about-dull));
+}
+
+.about__word--strong {
+  --final: var(--about-strong);
+}
+
+.about__word--soft {
+  --final: var(--about-soft);
+}
+
+.about__word--mark {
+  --final: #fff;
+}
+
+/* highlighter pen — wipes in left to right as its words are revealed */
+.about__mark {
+  --h: 0;
+  --c: #b998ef;
+  padding: 0.02em 0.16em;
+  margin: 0 -0.16em;
+  border-radius: 0.22em;
+  background-image: linear-gradient(color-mix(in srgb, var(--c) 26%, transparent), color-mix(in srgb, var(--c) 26%, transparent));
+  background-repeat: no-repeat;
+  background-size: calc(var(--h) * 100%) 100%;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.about__mark[data-color='purple'] {
+  --c: #b998ef;
+}
+.about__mark[data-color='amber'] {
+  --c: #f0b45a;
+}
+.about__mark[data-color='blue'] {
+  --c: #78a9ef;
+}
+.about__mark[data-color='green'] {
+  --c: #67c792;
+}
+
+/* hand-written note + arrow — label sits beside the arrow so it fits the gap between lines */
+.about__note {
+  --a: 0;
+  position: absolute;
+  left: 50%;
+  flex-direction: row-reverse;
+  gap: 0.3rem;
+  transform: translateX(-0.3rem) rotate(-2deg);
+  transform-origin: left center;
+  color: var(--c);
+  font-family: 'Happy Monkey', cursive;
+  font-size: 1.0625rem;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0;
+  white-space: nowrap;
+  opacity: var(--a);
+  pointer-events: none;
+  display: none;
+}
+
+.about__note--above {
+  bottom: calc(100% - 0.05em);
+  align-items: flex-start;
+}
+
+.about__note--below {
+  top: calc(100% - 0.05em);
+  align-items: flex-end;
+}
+
+.about__note--below .about__arrow {
+  transform: rotate(180deg);
+}
+
+/* outside the column: label + sideways arrow, level with the highlight */
+.about__note--left {
+  top: 50%;
+  bottom: auto;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.4rem;
+  transform: translate(-100%, -50%) rotate(-2deg);
+  transform-origin: right center;
+}
+
+.about__arrow.about__arrow--side {
+  width: 2.1rem;
+  height: 0.9rem;
+}
+
+.about__arrow {
+  flex: none;
+  width: 0.6rem;
+  height: 1.2rem;
+  overflow: visible;
+}
+
+.about__arrow path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--a));
+}
+
+@media (min-width: 900px) {
+  .about__note {
+    display: flex;
+  }
+
+  .about__note--left {
+    display: none;
+  }
+}
+
+/* margin notes only when there is room beside the text column */
+@media (min-width: 1100px) {
+  .about__note--left {
+    display: flex;
+  }
+}
+
+/* a word that is crossed out and written again */
+.about__rewrite {
+  --r: 0;
+  display: inline-grid;
+}
+
+.about__rewrite > * {
+  grid-area: 1 / 1;
+}
+
+.about__old {
+  --s: 0;
+  opacity: calc(1 - var(--r));
+}
+
+.about__strike {
+  position: absolute;
+  left: -0.06em;
+  right: -0.06em;
+  top: 56%;
+  height: 0.075em;
+  border-radius: 1em;
+  background: #ff7a45;
+  transform-origin: left center;
+  transform: rotate(-2deg) scaleX(var(--s));
+}
+
+.about__new {
+  color: #ff7a45;
+  font-family: 'Happy Monkey', cursive;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  opacity: var(--r);
+  transform: translateY(calc((1 - var(--r)) * 0.3em)) rotate(calc((1 - var(--r)) * -4deg));
+  transform-origin: left bottom;
+}
+
+.about__button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.875rem 1.25rem;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: #202020;
+  font-size: 1rem;
+  font-weight: 500;
+  text-decoration: none;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.2);
+}
+
+.about__cta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.about__button--secondary {
+  background: rgb(255 255 255 / 0.06);
+  color: var(--about-strong);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.about__button--secondary:hover {
+  background: rgb(255 255 255 / 0.12);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.26);
+}
+
+.about__button svg {
+  flex-shrink: 0;
+  color: #ee5b27; /* duotone: solid stroke + 40% fill share this colour */
+}
+
+.about__button--secondary svg {
+  color: #ff7a45;
+}
