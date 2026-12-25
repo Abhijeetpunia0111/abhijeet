@@ -63,13 +63,14 @@ function buildLayout(viewWidth: number, viewHeight: number, natural: Size[]): La
   const marginX = cell.w;
   const marginY = cell.h;
   const columns = Math.ceil((viewWidth + marginX * 2) / cell.w);
-  const rows = Math.max(3, Math.ceil((viewHeight + marginY * 2) / cell.h));
+  // enough rows to cover the screen, and to give every recording a place
+  const rows = Math.max(3, Math.ceil((viewHeight + marginY * 2) / cell.h), Math.ceil(sizes.length / columns));
   const next = random(11);
   const tiles: Tile[] = [];
 
   for (let row = 0; row < rows; row++) {
     for (let column = 0; column < columns; column++) {
-      const clip = (column + row * 4) % sizes.length;
+      const clip = (row * columns + column) % sizes.length;
       const { w, h } = sizes[clip];
       tiles.push({
         key: `${row}-${column}`,
