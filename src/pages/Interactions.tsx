@@ -4,14 +4,35 @@ import TopNav from '../components/TopNav';
 import { projects } from '../data/projects';
 import './Interactions.css';
 
-/** Every screen recording used in a case study, so new ones show up here by themselves. */
-const clips = projects.flatMap((project) =>
-  project.sections.flatMap((section) =>
-    section.blocks.flatMap((block) =>
-      block.type === 'clips' ? block.clips.map((clip) => ({ ...clip, wide: !!block.wide })) : [],
+/**
+ * Recordings that are only on this board. To add one: put <name>.mp4 and
+ * <name>-poster.webp in src/assets/interactions/; the file name becomes its caption.
+ */
+const files = import.meta.glob<string>('../assets/interactions/*.{mp4,webp}', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+});
+const extras = Object.entries(files)
+  .filter(([path]) => path.endsWith('.mp4'))
+  .map(([path, src]) => ({
+    src,
+    poster: files[path.replace('.mp4', '-poster.webp')] ?? '',
+    label: path.slice(path.lastIndexOf('/') + 1, -'.mp4'.length).replaceAll('-', ' '),
+    wide: true,
+  }));
+
+/** Plus every screen recording used in a case study, so new ones show up here by themselves. */
+const clips = [
+  ...projects.flatMap((project) =>
+    project.sections.flatMap((section) =>
+      section.blocks.flatMap((block) =>
+        block.type === 'clips' ? block.clips.map((clip) => ({ ...clip, wide: !!block.wide })) : [],
+      ),
     ),
   ),
-);
+  ...extras,
+];
 
 /** pixels per second, down and to the right */
 const SPEED = { x: 26, y: 20 };
