@@ -1,15 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
-import { projects } from '../data/projects';
+import { projectPath, projects } from '../data/projects';
 import type { Project } from '../data/projects';
 import './Projects.css';
 
-/** One theme per card (cycled). `bg` is also the full-screen backdrop colour. */
+/** One theme per card (cycled). `bg` is also the full-screen backdrop colour. Keep at least as many themes as projects. */
 const projectThemes = [
+  { bg: '#b5e770', circle: '#c6ee8e', square: '#9fd358', ink: '#06393c', sub: '#2f5a2a' },
+  { bg: '#ffd600', circle: '#ffec28', square: '#e6c100', ink: '#0a0a0a', sub: '#5c4d00' },
   { bg: '#e6412a', circle: '#340500', square: '#ca3925', ink: '#1a0300', sub: '#5c1608' },
   { bg: '#fcfbf8', circle: '#fdfbf9', square: '#dfddda', ink: '#070707', sub: '#6b6b6b' },
   { bg: '#f6fe99', circle: '#f6fe99', square: '#d8e087', ink: '#070707', sub: '#5a5e2e' },
   { bg: '#fbf8f2', circle: '#ffffff', square: '#e0e0e0', ink: '#070707', sub: '#6b6b6b' },
+  { bg: '#ffd9c2', circle: '#ffe6d6', square: '#f1c2a5', ink: '#1f0d03', sub: '#7a4a2e' },
 ];
 
 type Theme = (typeof projectThemes)[number];
@@ -55,14 +58,20 @@ function LazyVideo({ src, poster }: { src: string; poster?: string }) {
 function Media({ theme, project }: { theme: Theme; project: Project }) {
   return (
     <div className="fw-media">
-      <div className="fw-media__fill" style={{ backgroundColor: theme.square }}>
+      <div className="fw-media__fill" style={{ backgroundColor: project.cardBg ?? theme.square }}>
         {project.image ? (
-          <img src={project.image} alt="" loading="lazy" decoding="async" />
+          <img
+            src={project.image}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            style={{ objectFit: project.cardFit ?? 'cover' }}
+          />
         ) : project.video ? (
           <LazyVideo src={project.video} poster={project.poster} />
         ) : null}
       </div>
-      <a className="fw-media__link" href={project.href} aria-hidden="true" tabIndex={-1} />
+      <a className="fw-media__link" href={projectPath(project.slug)} aria-hidden="true" tabIndex={-1} />
     </div>
   );
 }
@@ -149,7 +158,7 @@ export default function Projects() {
     };
   }, []);
 
-  const shown = projects.slice(0, 4);
+  const shown = projects.slice(0, projectThemes.length);
 
   return (
     <section
@@ -190,7 +199,7 @@ export default function Projects() {
               <Media theme={theme} project={project} />
               <div className="fw-card__meta">
                 <h3 className="fw-card__title" style={{ color: theme.ink }}>
-                  <a href={project.href}>
+                  <a href={projectPath(project.slug)}>
                     {project.title} <span style={{ color: theme.sub }}>{project.subtitle}</span>
                   </a>
                 </h3>
@@ -208,6 +217,10 @@ export default function Projects() {
           );
         })}
       </div>
+
+      <a className="fw__all" href="/work">
+        View all projects <span aria-hidden="true">→</span>
+      </a>
     </section>
   );
 }

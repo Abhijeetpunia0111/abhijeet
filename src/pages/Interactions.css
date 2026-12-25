@@ -1,0 +1,311 @@
+/* Interactions — a dotted pin board of recordings that drifts for ever */
+.ix {
+  position: relative;
+  color: #262626;
+  font-family: 'Geist', 'Inter', ui-sans-serif, system-ui, sans-serif;
+}
+
+.ix-canvas {
+  height: 100vh;
+  height: 100dvh;
+  position: relative;
+  overflow: clip;
+  overscroll-behavior: none;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+  background: #fafafa radial-gradient(circle, #dcdcdc 1px, transparent 1.5px);
+  background-size: 28px 28px;
+}
+
+.ix-canvas:active {
+  cursor: grabbing;
+}
+
+/* the board melts away at the edges */
+.ix-fade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, #fafafa, transparent 9%, transparent 91%, #fafafa),
+    linear-gradient(#fafafa, transparent 12%, transparent 86%, #fafafa);
+}
+
+.ix-tile {
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform;
+}
+
+.ix-tile__card {
+  margin: 0;
+  rotate: var(--tilt);
+  transition:
+    rotate 0.3s,
+    scale 0.3s;
+}
+
+.ix-tile:hover .ix-tile__card {
+  rotate: 0deg;
+  scale: 1.02;
+}
+
+/* a white-framed print */
+.ix-tile__print {
+  position: relative;
+  padding: 8px;
+  border: 1px solid #e8e8e8;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 14px 30px -18px rgba(0, 0, 0, 0.25);
+}
+
+.ix-tile__screen {
+  overflow: hidden;
+  border-radius: 4px;
+  background: #eee;
+}
+
+.ix-tile video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ix-tile figcaption {
+  margin-top: 10px;
+  font-size: 14px;
+  text-transform: lowercase;
+  color: #737373;
+}
+
+/* ---------- floating chrome ---------- */
+.ix-card {
+  position: absolute;
+  z-index: 5;
+  border-radius: 16px;
+  background: rgba(240, 240, 240, 0.82);
+  backdrop-filter: blur(12px);
+}
+
+.ix-head {
+  bottom: 24px;
+  left: 16px;
+  padding: 14px 20px;
+}
+
+/* the menu floats over the board: only its links and buttons catch the pointer */
+.ix .top-nav {
+  position: absolute;
+  inset: 0 0 auto;
+  pointer-events: none;
+}
+
+.ix .top-nav > * {
+  pointer-events: auto;
+}
+
+/* phones: the toolbar needs the bottom, so the title sits under the menu */
+@media (max-width: 700px) {
+  .ix-head {
+    top: 72px;
+    bottom: auto;
+  }
+}
+
+.ix-head h1,
+.ix-head p {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.6;
+}
+
+.ix-head p {
+  font-weight: 400;
+  color: #737373;
+}
+
+.ix-bar {
+  position: absolute;
+  z-index: 5;
+  bottom: 24px;
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid #e8e8e8;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 8px 24px -14px rgba(0, 0, 0, 0.3);
+}
+
+.ix-bar button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #404040;
+  cursor: pointer;
+}
+
+.ix-bar button:hover {
+  background: #f2f2f2;
+}
+
+.ix-bar svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* round glass buttons */
+.ix-btn {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(30, 30, 30, 0.72);
+  backdrop-filter: blur(8px);
+  color: #fff;
+  cursor: pointer;
+  transition: opacity 0.2s, background-color 0.2s;
+}
+
+.ix-btn:hover {
+  background: rgba(64, 64, 64, 0.9);
+}
+
+.ix-btn:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.ix-tile .ix-btn {
+  opacity: 0;
+}
+
+.ix-tile:hover .ix-btn,
+.ix-tile:has(:focus-visible) .ix-btn,
+.ix-tile--paused .ix-tile__toggle {
+  opacity: 1;
+}
+
+.ix-tile__toggle {
+  z-index: 2;
+  top: calc(var(--middle, 50%) - 22px);
+  left: calc(var(--centre, 50%) - 22px);
+}
+
+.ix-tile__expand {
+  z-index: 2;
+  top: var(--top, 10px);
+  right: var(--right, 10px);
+}
+
+.ix-tile__tap {
+  display: none;
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border: 0;
+  background: transparent;
+}
+
+@media (hover: none) {
+  .ix-tile__tap {
+    display: block;
+  }
+}
+
+/* ---------- expanded view ---------- */
+.ix-box {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: rgba(0, 0, 0, 0.82);
+  backdrop-filter: blur(28px);
+  color: #fff;
+}
+
+.ix-box[open] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+.ix-box::backdrop {
+  background: transparent;
+}
+
+.ix-box__video {
+  height: min(86dvh, calc((100vw - 140px) * 20 / 9));
+  max-width: calc(100vw - 32px);
+  border-radius: 20px;
+}
+
+.ix-box__video--wide {
+  width: min(calc(100vw - 160px), calc(82dvh * 16 / 9));
+  height: auto;
+}
+
+.ix-box__label {
+  margin: 0;
+  font-size: 14px;
+}
+
+.ix-box__label span {
+  margin-left: 8px;
+  color: #8c8e8e;
+}
+
+.ix-box__close {
+  top: 24px;
+  right: 24px;
+}
+
+.ix-box__prev {
+  top: calc(50% - 22px);
+  left: 24px;
+}
+
+.ix-box__next {
+  top: calc(50% - 22px);
+  right: 24px;
+}
+
+@media (max-width: 700px) {
+  .ix-box__video--wide {
+    width: calc(100vw - 24px);
+  }
+
+  .ix-box__prev,
+  .ix-box__next {
+    top: auto;
+    bottom: 20px;
+  }
+}
+
+.ix-box__sound {
+  top: 24px;
+  right: 80px;
+}

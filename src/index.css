@@ -50,3 +50,8 @@ img {
     transition: none;
   }
 }
+
+/* cross-fade between pages, so a project card flows into its opening colour */
+@view-transition {
+  navigation: auto;
+}

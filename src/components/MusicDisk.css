@@ -1,0 +1,152 @@
+/* bottom-right record player */
+.disk {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 900;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: 'Geist', 'Inter', ui-sans-serif, system-ui, sans-serif;
+}
+
+.disk button {
+  cursor: pointer;
+}
+
+.disk button:focus-visible {
+  outline: 2px solid #1ea1ff;
+  outline-offset: 2px;
+}
+
+.disk__record {
+  position: relative;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.22),
+    0 12px 28px -8px rgba(0, 0, 0, 0.55);
+}
+
+.disk__vinyl,
+.disk__shine {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+
+/* grooves, a gold label and two faint marks that show it turning */
+.disk__vinyl {
+  background:
+    radial-gradient(circle closest-side, #d8bd80 0 42%, transparent 43.5%),
+    conic-gradient(transparent 0 40deg, rgba(255, 255, 255, 0.14) 55deg, transparent 75deg 220deg, rgba(255, 255, 255, 0.1) 235deg, transparent 255deg),
+    repeating-radial-gradient(circle, #0b0b0b 0 1.5px, #1d1d1d 2px, #0b0b0b 2.5px);
+  animation: disk-spin 2.4s linear infinite paused;
+}
+
+.disk--playing .disk__vinyl {
+  animation-play-state: running;
+}
+
+/* the light stays put while the record turns */
+.disk__shine {
+  pointer-events: none;
+  background: conic-gradient(from 290deg, transparent, rgba(255, 255, 255, 0.28) 30deg, transparent 65deg 180deg, rgba(255, 255, 255, 0.14) 210deg, transparent 245deg);
+  mask: radial-gradient(circle closest-side, transparent 0 43%, #000 45%);
+}
+
+.disk__play {
+  position: absolute;
+  inset: 24px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #1a1408;
+}
+
+.disk__menu {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 50%;
+  background: #161616;
+  color: #fff;
+  box-shadow: 0 8px 20px -10px rgba(0, 0, 0, 0.6);
+}
+
+.disk__list {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 10px);
+  width: 200px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  background: #161616;
+  box-shadow: 0 16px 36px -14px rgba(0, 0, 0, 0.6);
+}
+
+.disk__list button {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  padding: 10px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #cfcfcf;
+  font: 500 14px/1.2 inherit;
+  font-family: inherit;
+  text-align: left;
+}
+
+.disk__list button span {
+  color: #8c8e8e;
+}
+
+.disk__list button:hover,
+.disk__list button[aria-current='true'] {
+  background: #282828;
+  color: #fff;
+}
+
+.disk__list button[aria-current='true'] span {
+  color: #d8bd80;
+}
+
+@media (max-width: 700px) {
+  .disk {
+    right: 12px;
+    bottom: 12px;
+  }
+
+  .disk__record {
+    width: 64px;
+    height: 64px;
+  }
+
+  .disk__play {
+    inset: 16px;
+  }
+}
+
+@keyframes disk-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .disk__vinyl {
+    animation: none;
+  }
+}

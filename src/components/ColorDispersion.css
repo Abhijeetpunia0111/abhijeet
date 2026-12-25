@@ -1,0 +1,36 @@
+.disp {
+  --u: clamp(4px, 0.8vw, 10px);
+
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.disp__shape {
+  position: absolute;
+  display: block;
+  width: calc(var(--s) * var(--u));
+  height: calc(var(--s) * var(--u));
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.disp__shape--circle {
+  border-radius: 50%;
+}
+
+.disp__shape--square {
+  border-radius: 12%;
+}
+
+.disp__shape--pill {
+  width: calc(var(--s) * var(--u) * 1.9);
+  height: calc(var(--s) * var(--u) * 0.8);
+  border-radius: 999px;
+}
+
+.disp__shape--half {
+  height: calc(var(--s) * var(--u) * 0.5);
+  border-radius: 999px 999px 0 0;
+}

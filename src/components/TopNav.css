@@ -4,6 +4,10 @@
   --nav-logo: #000;
   --nav-cta-bg: #202020;
   --nav-cta-fg: var(--color-button-text);
+  --nav-soft: #6f6f6b;
+  --nav-pill: #ecece8;
+  --nav-active-bg: #fff;
+  --nav-active-fg: #141414;
 
   position: sticky;
   top: 0;
@@ -13,7 +17,8 @@
   justify-content: space-between;
   gap: 1.5rem;
   width: 100%;
-  padding: 1.5rem 4%;
+  padding: 20px clamp(20px, 5vw, 80px);
+  font-family: 'Manrope', ui-sans-serif, system-ui, sans-serif;
 }
 
 .top-nav[data-theme='dark'] {
@@ -21,6 +26,8 @@
   --nav-logo: #fff;
   --nav-cta-bg: #fff;
   --nav-cta-fg: #202020;
+  --nav-soft: rgba(242, 239, 236, 0.72);
+  --nav-pill: rgba(255, 255, 255, 0.12);
 }
 
 .top-nav__brand {
@@ -38,7 +45,7 @@
 
 .top-nav__brand-logo {
   display: block;
-  height: 1.75rem;
+  height: 1.5rem;
 }
 
 .top-nav__brand-logo svg {
@@ -51,6 +58,11 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
+}
+
+/* only groups the page links; pages may style it */
+.top-nav__group {
+  display: contents;
 }
 
 .top-nav__links a {
@@ -72,7 +84,7 @@
   height: 2.8125rem;
   margin-left: 1rem;
   background: var(--nav-cta-bg);
-  border-radius: 0.25rem;
+  border-radius: 999px;
   transition: background-color 0.25s ease;
 }
 
@@ -189,5 +201,59 @@
     width: 100%;
     height: 3rem;
     margin: 0.5rem 0 0;
+  }
+}
+
+/* wide screens: name left, segmented links in the middle, contact right */
+@media (min-width: 981px) {
+  .top-nav {
+    justify-content: center;
+    min-height: 94px;
+  }
+
+  .top-nav__brand {
+    position: absolute;
+    left: clamp(20px, 5vw, 80px);
+  }
+
+  /* the reveal transform would trap the contact button inside the nav */
+  .top-nav__links.reveal {
+    opacity: 1;
+    transform: none;
+    will-change: auto;
+  }
+
+  .top-nav__group {
+    display: flex;
+    gap: 4px;
+    padding: 5px;
+    border-radius: 999px;
+    background: var(--nav-pill);
+  }
+
+  .top-nav__links .top-nav__group a {
+    padding: 10px 22px;
+    border-radius: 999px;
+    font-size: 15px;
+    line-height: 1.25;
+    color: var(--nav-soft);
+  }
+
+  .top-nav__links .top-nav__group a:hover {
+    color: var(--nav-fg);
+  }
+
+  .top-nav__links .top-nav__group a[aria-current='page'] {
+    background: var(--nav-active-bg);
+    color: var(--nav-active-fg);
+    box-shadow: 0 2px 8px -2px rgba(0, 0, 0, 0.14);
+  }
+
+  .top-nav__cta {
+    position: absolute;
+    top: 50%;
+    right: clamp(20px, 5vw, 80px);
+    margin: 0;
+    translate: 0 -50%;
   }
 }

@@ -1,6 +1,8 @@
 import { defineConfig, loadEnv } from 'vite';
 import type { Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
+import tailwindcss from '@tailwindcss/vite';
+import { fileURLToPath, URL } from 'node:url';
 
 /** Mounts the SMTP contact endpoint inside `npm run dev`, so no second server is needed. */
 function contactApi(mode: string): Plugin {
@@ -18,5 +20,8 @@ function contactApi(mode: string): Plugin {
 }
 
 export default defineConfig(({ mode }) => ({
-  plugins: [react(), contactApi(mode)],
+  plugins: [react(), tailwindcss(), contactApi(mode)],
+  resolve: {
+    alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
+  },
 }));

@@ -181,3 +181,30 @@
     transition: none;
   }
 }
+
+/* dark with a light edge, so it reads on a project colour and on the dark background alike */
+.fw__all {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  margin: 40px auto 0;
+  padding: 14px 22px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 8px;
+  background: var(--fw-bg);
+  color: #fff;
+  font-family: var(--fw-mono);
+  font-size: 14px;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition:
+    background-color 150ms,
+    color 150ms;
+}
+
+.fw__all:hover,
+.fw__all:focus-visible {
+  background: #fff;
+  color: #070707;
+}

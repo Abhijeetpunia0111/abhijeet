@@ -1,0 +1,19 @@
+.work-band {
+  padding: 0 0 2rem;
+}
+
+.work-band__stage {
+  width: 100%;
+  height: clamp(18rem, 60vh, 32rem);
+}
+
+@media (max-width: 640px) {
+  .work-band__stage {
+    height: 15rem;
+  }
+}
+
+/* the row already leaves room below it */
+.work-band + .logos {
+  padding-top: 1rem;
+}

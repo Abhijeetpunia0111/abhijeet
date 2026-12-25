@@ -8,7 +8,16 @@ const BRAND_LOGO = brandLogoSvg.replaceAll('fill="black"', 'fill="currentColor"'
 
 type NavTheme = 'light' | 'dark';
 
+const PAGES = [
+  { href: '/work', label: 'Works' },
+  { href: '/lab', label: 'Lab' },
+  { href: '/interactions', label: 'Interactions' },
+  { href: '/resume', label: 'Resume' },
+];
+
 export default function TopNav() {
+  // a case study belongs to Works
+  const path = window.location.pathname.replace(/^\/projects(?=\/)/, '/work');
   const links = useScrollReveal<HTMLElement>();
   const [open, setOpen] = useState(false);
   const [theme, setTheme] = useState<NavTheme>('light'); // light = dark text on a light background
@@ -95,10 +104,13 @@ export default function TopNav() {
         aria-label="Primary"
         onClick={() => setOpen(false)}
       >
-        <a href="/#works">Works</a>
-        <a href="/lab">Lab</a>
-        <a href="/interactions">Interactions</a>
-        <a href="/resume">Resume</a>
+        <span className="top-nav__group">
+          {PAGES.map((page) => (
+            <a key={page.href} href={page.href} aria-current={path.startsWith(page.href) ? 'page' : undefined}>
+              {page.label}
+            </a>
+          ))}
+        </span>
         <a className="top-nav__cta" href="/#contact">
           <span className="top-nav__cta-label">Contact me</span>
         </a>
