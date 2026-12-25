@@ -45,6 +45,12 @@ const send = (res, status, body) => {
 
 const readJson = (req) =>
   new Promise((resolve, reject) => {
+    // Vercel parses the body before the handler runs; reading req.body throws on bad JSON
+    if (req.body !== undefined) {
+      resolve(typeof req.body === 'object' && req.body ? req.body : {});
+      return;
+    }
+
     let size = 0;
     const chunks = [];
     req.on('data', (chunk) => {
